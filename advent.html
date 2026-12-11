@@ -1,0 +1,571 @@
+<!-- ============================================================
+     НОВОГОДНИЙ АДВЕНТ-КАЛЕНДАРЬ «ШАГАЙ ДОМА⚡» 2026
+     «Шагаем к звезде»: ёлка из 11 шаров, поднимаемся снизу вверх,
+     31 декабря открывается молния на макушке.
+
+     Вставка в GetCourse: блок «HTML-код» → вставить весь этот код.
+
+     ЧТО РЕДАКТИРОВАТЬ — только блоки НАСТРОЙКИ и ДНИ (в <script>):
+       • url / title тренировок (пустой url = «скоро»)
+       • тексты заданий
+       • CHAT_URL — ссылка на чат адвента
+       • greeting у 31 декабря — поздравление команды
+     Проверить все дни заранее: добавить к адресу урока ?advent=all
+   ============================================================ -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&display=swap" rel="stylesheet">
+
+<div id="sda">
+  <header class="sda-head">
+    <div class="sda-snow" aria-hidden="true"></div>
+    <div class="sda-logo"><span>ШАГАЙ ДОМА</span><svg viewBox="0 0 24 24"><path d="M13.5 1.5 4 13.8h6.3L9 22.5l10-12.6h-6.4z"/></svg></div>
+    <h2 class="sda-title">Шагаем<br>к звезде</h2>
+    <p class="sda-sub">Новогодний адвент-календарь · 21–31 декабря</p>
+    <div class="sda-timer" id="sda-timer"></div>
+  </header>
+
+  <section class="sda-stage">
+    <p class="sda-hint">Каждый день на ёлке загорается новый шар — поднимайтесь шаг за шагом к молнии на макушке ⚡</p>
+
+    <div class="sda-tree-wrap">
+      <div class="sda-tree" aria-hidden="true"></div>
+      <div class="sda-rows" id="sda-rows"></div>
+      <div class="sda-trunk" aria-hidden="true"></div>
+    </div>
+
+    <div class="sda-steps">
+      <div class="sda-steps-track"><span id="sda-bar"></span></div>
+      <div class="sda-steps-text" id="sda-steps-text"></div>
+    </div>
+    <p class="sda-foot">Шар загорается в 00:00 по Москве. Пропустили день — не страшно, открытые шары никуда не денутся.</p>
+  </section>
+</div>
+
+<div class="sda-modal" id="sda-modal" aria-hidden="true">
+  <div class="sda-modal-box" role="dialog" aria-modal="true">
+    <button class="sda-close" id="sda-close" aria-label="Закрыть">×</button>
+    <div id="sda-modal-body"></div>
+  </div>
+</div>
+
+<style>
+#sda, #sda *, .sda-modal, .sda-modal * { box-sizing: border-box; }
+#sda, .sda-modal {
+  --red: #e3242b; --red-d: #b3141b; --wine: #6e0d14; --coral: #ff6b5b; --coral-l: #ff9a8b;
+  --peach: #ffe3db; --cream: #fff6f1; --yellow: #ffd43b; --ink: #2a1215;
+  --disp: 'Unbounded', 'Arial Black', system-ui, sans-serif;
+  --text: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+#sda { max-width: 720px; margin: 0 auto; border-radius: 30px; overflow: hidden; background: var(--cream);
+  font-family: var(--text); color: var(--ink); box-shadow: 0 20px 50px rgba(179,20,27,.22); }
+
+/* ---------- шапка ---------- */
+.sda-head { position: relative; overflow: hidden; text-align: center; padding: 30px 18px 34px; color: #fff;
+  background: radial-gradient(90% 120% at 85% 0%, var(--coral) 0%, transparent 60%),
+              linear-gradient(160deg, var(--red) 0%, var(--red-d) 100%); }
+.sda-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 22px; background: var(--cream);
+  -webkit-mask: radial-gradient(14px 12px at 14px 0, transparent 98%, #000) 0 0/28px 22px repeat-x;
+          mask: radial-gradient(14px 12px at 14px 0, transparent 98%, #000) 0 0/28px 22px repeat-x; }
+.sda-snow { position: absolute; inset: 0; pointer-events: none; }
+.sda-flake { position: absolute; top: -10px; border-radius: 50%; background: #fff; animation: sdaFall linear infinite; }
+@keyframes sdaFall { to { transform: translate(24px, 420px); } }
+.sda-logo { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px 7px 16px; border-radius: 99px;
+  background: rgba(255,255,255,.16); font: 800 12px/1 var(--disp); letter-spacing: .08em; }
+.sda-logo svg { width: 16px; height: 16px; fill: var(--yellow); }
+.sda-title { position: relative; margin: 16px 0 10px; font: 900 clamp(34px, 9vw, 54px)/1 var(--disp); text-transform: uppercase;
+  letter-spacing: -.01em; color: #fff; text-shadow: 0 4px 0 var(--wine); }
+.sda-sub { position: relative; margin: 0; font-size: 15px; opacity: .9; }
+.sda-timer { position: relative; margin-top: 16px; font: 600 12px/1.3 var(--disp); text-transform: uppercase; letter-spacing: .05em; min-height: 1em; }
+.sda-timer .sda-tbox { display: inline-flex; gap: 6px; margin-top: 8px; }
+.sda-timer b { display: inline-flex; flex-direction: column; align-items: center; min-width: 52px; padding: 7px 6px 5px; border-radius: 12px;
+  background: #fff; color: var(--red); font: 900 22px/1 var(--disp); }
+.sda-timer b small { margin-top: 4px; font: 600 8px/1 var(--disp); color: var(--coral); letter-spacing: .06em; }
+
+/* ---------- ёлка ---------- */
+.sda-stage { padding: 14px 14px 26px; }
+.sda-hint { margin: 0 auto 6px; max-width: 420px; text-align: center; font-size: 14px; line-height: 1.45; color: #7a4a4d; }
+.sda-tree-wrap { --b: min(76px, 19vw); position: relative; max-width: 440px; margin: 0 auto; padding: 8px 0 50px; }
+.sda-tree { position: absolute; left: -5%; right: -5%; top: 11%; bottom: 46px;
+  background: linear-gradient(180deg, var(--coral) 0%, var(--red) 50%, var(--red-d) 100%);
+  clip-path: polygon(50% 0, 73% 27%, 64% 27%, 85% 49%, 75% 49%, 95% 72%, 84% 72%, 100% 100%, 0 100%, 16% 72%, 5% 72%, 25% 49%, 15% 49%, 36% 27%, 27% 27%); }
+.sda-row { position: relative; }
+.sda-row + .sda-row::before { /* гирлянда */ content: ''; position: absolute; z-index: 0; left: 6%; right: 6%; top: -18%; height: 46%;
+  border-bottom: 4px dotted var(--yellow); border-radius: 0 0 50% 50%; animation: sdaTwinkle 1.4s steps(2) infinite; }
+.sda-row:nth-child(odd)::before { animation-delay: .7s; }
+@keyframes sdaTwinkle { 50% { border-color: #fff; } }
+.sda-row > * { position: relative; z-index: 1; }
+.sda-trunk { position: absolute; left: 50%; bottom: 14px; width: 44px; height: 34px; transform: translateX(-50%);
+  border-radius: 6px 6px 10px 10px; background: var(--wine); }
+.sda-trunk::after { content: ''; position: absolute; left: -26px; right: -26px; bottom: -8px; height: 14px; border-radius: 50%; background: rgba(110,13,20,.12); }
+.sda-rows { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sda-row { display: flex; justify-content: center; gap: calc(var(--b) * .12); }
+
+/* ---------- шар ---------- */
+.sda-ball { position: relative; width: var(--b); height: calc(var(--b) + 14px); padding: 14px 0 0; border: 0; background: none;
+  cursor: pointer; font-family: var(--disp); transform-origin: 50% 0; -webkit-tap-highlight-color: transparent; }
+.sda-ball::before { /* колпачок */ content: ''; position: absolute; top: 4px; left: 50%; width: 16px; height: 12px; transform: translateX(-50%);
+  border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg, #d9a400, var(--yellow), #d9a400); z-index: 2; }
+.sda-ball::after { /* петелька */ content: ''; position: absolute; top: -3px; left: 50%; width: 9px; height: 9px; transform: translateX(-50%);
+  border: 2px solid #d9a400; border-radius: 50%; }
+.sda-face { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 100%; height: var(--b); border-radius: 50%; overflow: hidden; color: #fff;
+  box-shadow: inset -6px -8px 0 rgba(0,0,0,.14), 0 6px 12px rgba(110,13,20,.35); }
+.sda-face::after { /* блик */ content: ''; position: absolute; top: 14%; left: 20%; width: 22%; height: 14%; border-radius: 50%;
+  background: rgba(255,255,255,.55); transform: rotate(-30deg); }
+.sda-num { position: relative; z-index: 1; font: 900 calc(var(--b) * .36)/1 var(--disp); text-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.sda-day { position: relative; z-index: 1; margin-top: 2px; font: 600 calc(var(--b) * .1)/1 var(--disp); letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
+
+/* узоры шаров */
+.p-stripe   .sda-face { background: repeating-linear-gradient(-45deg, var(--coral) 0 9px, #ff8576 9px 18px); }
+.p-dots     .sda-face { background: radial-gradient(circle, rgba(255,255,255,.55) 2.5px, transparent 3px) 0 0/13px 13px, var(--wine); }
+.p-band     .sda-face { background: linear-gradient(180deg, #fff 0 32%, var(--yellow) 32% 40%, #fff 40% 60%, var(--yellow) 60% 68%, #fff 68%); color: var(--red); }
+.p-band     .sda-num { text-shadow: none; }
+.p-zig      .sda-face { background: linear-gradient(135deg, var(--yellow) 25%, transparent 25%) -9px 0/18px 18px,
+                                   linear-gradient(225deg, var(--yellow) 25%, transparent 25%) -9px 0/18px 18px, var(--red-d); }
+.p-zig      .sda-num, .p-zig .sda-day { background: var(--red-d); border-radius: 8px; padding: 0 4px; }
+.p-cream    .sda-face { background: radial-gradient(circle at 30% 30%, #fff, var(--peach)); color: var(--red); }
+.p-cream    .sda-num { text-shadow: none; }
+.p-bolt     .sda-face { background: var(--red); }
+.p-bolt     .sda-face::before { content: ''; position: absolute; inset: 12%; opacity: .28;
+  background: var(--yellow); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 1.5 4 13.8h6.3L9 22.5l10-12.6h-6.4z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 1.5 4 13.8h6.3L9 22.5l10-12.6h-6.4z'/%3E%3C/svg%3E") center/contain no-repeat; }
+.p-snow     .sda-face { background: radial-gradient(circle, #fff 1.5px, transparent 2px) 0 0/10px 14px, radial-gradient(circle, #fff 1px, transparent 1.5px) 5px 7px/10px 14px, var(--coral); }
+.p-half     .sda-face { background: linear-gradient(180deg, var(--yellow) 0 50%, var(--red) 50%); color: var(--wine); }
+.p-half     .sda-day { color: #fff; }
+
+/* состояния */
+.sda-ball.is-open { animation: sdaSwing 3.2s ease-in-out infinite; }
+.sda-ball.is-open:nth-child(2n) { animation-delay: -1.6s; }
+@keyframes sdaSwing { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.sda-ball.is-open:hover .sda-face { filter: brightness(1.08); }
+.sda-ball.is-today .sda-face { box-shadow: inset -6px -8px 0 rgba(0,0,0,.14), 0 0 0 4px #fff, 0 0 0 8px var(--yellow), 0 0 26px 8px rgba(255,212,59,.8); }
+.sda-ball.is-today .sda-tag { content: ''; }
+.sda-tag { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap;
+  padding: 3px 8px; border-radius: 99px; background: var(--yellow); color: var(--wine); font: 800 9px/1.2 var(--disp); text-transform: uppercase; letter-spacing: .04em; }
+.sda-ball.is-locked { cursor: default; }
+.sda-ball.is-locked .sda-face { background: var(--wine) !important; color: rgba(255,255,255,.75);
+  box-shadow: 0 6px 12px rgba(110,13,20,.3); border: 2px dashed rgba(255,255,255,.55); }
+.sda-ball.is-locked .sda-face::after { display: none; }
+.sda-ball.is-locked .sda-face::before { display: none; }
+.sda-ball.is-locked .sda-num, .sda-ball.is-locked .sda-day { background: none !important; text-shadow: none; color: rgba(255,255,255,.8); }
+.sda-ball.is-locked::before { background: #c9a3a5; }
+.sda-ball.is-locked::after { border-color: #c9a3a5; }
+.sda-ball.is-locked .sda-num { opacity: .75; }
+.sda-ball.nope { animation: sdaNope .45s; }
+@keyframes sdaNope { 20% { transform: rotate(-10deg); } 50% { transform: rotate(9deg); } 80% { transform: rotate(-5deg); } }
+.sda-check-badge { position: absolute; top: 12px; right: -3px; z-index: 3; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--yellow); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; }
+.sda-check-badge svg { width: 13px; height: 13px; fill: var(--wine); }
+
+/* молния-верхушка (31) */
+.sda-star { position: relative; width: calc(var(--b) * 1.55); height: calc(var(--b) * 1.6); border: 0; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; margin-bottom: -14px; }
+.sda-star svg { position: relative; z-index: 1; width: 100%; height: 100%; overflow: visible; }
+.sda-star .bolt { fill: var(--yellow); stroke: #fff; stroke-width: 1; stroke-linejoin: round; }
+.sda-star .rays { position: absolute; inset: -30%; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255,212,59,.55) 0 8deg, transparent 8deg 24deg);
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 68%); mask: radial-gradient(circle, #000 25%, transparent 68%);
+  animation: sdaSpin 14s linear infinite; }
+@keyframes sdaSpin { to { transform: rotate(360deg); } }
+.sda-star .s-num { position: absolute; z-index: 2; left: 46%; top: 50%; transform: translate(-50%, -50%);
+  font: 900 calc(var(--b) * .3)/1 var(--disp); color: var(--wine); }
+.sda-star.is-locked { cursor: default; }
+.sda-star.is-locked .bolt { fill: var(--wine); stroke: rgba(255,255,255,.7); stroke-width: .7; stroke-dasharray: 1.2 .9; }
+.sda-star.is-locked .rays { display: none; }
+.sda-star.is-locked .s-num { color: rgba(255,255,255,.8); }
+.sda-star.nope { animation: sdaNope .45s; }
+
+/* вспышка при открытии */
+.sda-spark { position: fixed; z-index: 100000; pointer-events: none; font-size: 16px; line-height: 1;
+  transition: transform .6s cubic-bezier(.2,.8,.3,1), opacity .6s; }
+
+.sda-steps { max-width: 360px; margin: 18px auto 0; text-align: center; }
+.sda-steps-track { height: 12px; border-radius: 99px; background: var(--peach); overflow: hidden; }
+.sda-steps-track span { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .6s;
+  background: repeating-linear-gradient(-45deg, var(--red) 0 8px, var(--coral) 8px 16px); }
+.sda-steps-text { margin-top: 8px; font: 600 11px/1.4 var(--disp); color: var(--red-d); text-transform: uppercase; letter-spacing: .03em; }
+.sda-foot { margin: 14px auto 0; max-width: 420px; text-align: center; font-size: 13px; color: #9a6a6d; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sda-flake, .sda-row::before, .sda-star .rays { animation: none !important; display: none; }
+  .sda-ball.is-open { animation: none; }
+}
+
+/* ---------- окно дня ---------- */
+.sda-modal { position: fixed; inset: 0; z-index: 99999; display: none; align-items: flex-end; justify-content: center;
+  background: rgba(60,6,10,.55); backdrop-filter: blur(3px); font-family: var(--text); }
+.sda-modal.open { display: flex; }
+@media (min-width: 640px) { .sda-modal { align-items: center; padding: 20px; } }
+.sda-modal-box { position: relative; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--cream); color: var(--ink);
+  border-radius: 28px 28px 0 0; animation: sdaUp .4s cubic-bezier(.2,.9,.3,1.2); }
+@media (min-width: 640px) { .sda-modal-box { border-radius: 28px; } }
+@keyframes sdaUp { from { transform: translateY(60px) scale(.96); opacity: 0; } }
+.sda-close { position: absolute; top: 14px; right: 14px; z-index: 3; width: 40px; height: 40px; border: 0; border-radius: 50%;
+  background: rgba(255,255,255,.22); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+.sda-m-head { position: relative; overflow: hidden; padding: 26px 22px 30px; color: #fff;
+  background: radial-gradient(80% 120% at 100% 0%, var(--coral) 0%, transparent 65%), linear-gradient(160deg, var(--red), var(--red-d)); }
+.sda-m-head .big { position: absolute; right: -6px; bottom: -22px; font: 900 120px/1 var(--disp); color: rgba(255,255,255,.12); }
+.sda-m-head .bolt-bg { position: absolute; right: 74px; top: 10px; width: 60px; height: 60px; fill: rgba(255,212,59,.35); transform: rotate(12deg); }
+.sda-m-kicker { position: relative; font: 600 11px/1.3 var(--disp); text-transform: uppercase; letter-spacing: .07em; color: var(--yellow); }
+.sda-m-title { position: relative; margin: 8px 50px 8px 0; font: 800 22px/1.2 var(--disp); color: #fff; }
+.sda-m-intro { position: relative; margin: 0; font-size: 15px; line-height: 1.5; opacity: .92; }
+.sda-m-body { padding: 6px 18px 26px; }
+.sda-m-h { display: flex; align-items: center; gap: 8px; margin: 20px 0 10px; font: 800 12px/1 var(--disp); text-transform: uppercase; letter-spacing: .06em; color: var(--red); }
+.sda-m-h::after { content: ''; flex: 1; height: 2px; background: var(--peach); }
+.sda-m-note { margin: -2px 0 10px; font-size: 14px; color: #9a6a6d; }
+
+.sda-w { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 8px; border-radius: 18px; background: #fff;
+  text-decoration: none; color: inherit; box-shadow: 0 3px 0 var(--peach); transition: transform .15s; }
+a.sda-w:hover { transform: translateY(-2px); }
+.sda-w-n { flex: 0 0 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  background: var(--red); color: #fff; font: 900 18px/1 var(--disp); }
+.sda-w-n.c1 { background: var(--coral); } .sda-w-n.c2 { background: var(--wine); }
+.sda-w-txt { flex: 1; min-width: 0; }
+.sda-w-type { font: 600 10px/1.2 var(--disp); text-transform: uppercase; letter-spacing: .05em; color: var(--coral); }
+.sda-w-name { margin-top: 3px; font-size: 16px; font-weight: 700; color: var(--ink); }
+.sda-w-go { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--yellow); }
+.sda-w-go svg { width: 16px; height: 16px; fill: var(--wine); }
+.sda-w.is-soon { opacity: .6; } .sda-w.is-soon .sda-w-go { background: var(--peach); font: 600 8px/1 var(--disp); color: var(--red); width: auto; padding: 0 10px; border-radius: 99px; height: 26px; }
+
+.sda-t { position: relative; padding: 16px; margin-bottom: 10px; border-radius: 20px; background: #fff; border: 2px dashed var(--coral-l); transition: background .2s, border-color .2s; }
+.sda-t.done { border: 2px solid var(--red); background: #fff0ec; }
+.sda-t-top { display: flex; gap: 12px; align-items: flex-start; }
+.sda-t-ico { flex: 0 0 auto; font-size: 24px; line-height: 1.1; }
+.sda-t-title { margin: 0 0 6px; font: 800 15px/1.3 var(--disp); color: var(--red-d); }
+.sda-t-text { margin: 0; font-size: 15px; line-height: 1.5; color: #4a2a2d; }
+.sda-t-text ul { margin: 8px 0 0; padding-left: 18px; } .sda-t-text li { margin-bottom: 4px; }
+.sda-check { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer; padding: 10px 16px; border-radius: 99px;
+  font: 600 11px/1 var(--disp); text-transform: uppercase; letter-spacing: .04em; background: var(--peach); color: var(--red-d); }
+.sda-check svg { width: 14px; height: 14px; fill: currentColor; }
+.sda-t.done .sda-check { background: var(--red); color: #fff; }
+
+.sda-greet { margin: 18px 0 4px; padding: 18px; border-radius: 20px; background: linear-gradient(150deg, #fff4c2, var(--yellow)); color: var(--wine); }
+.sda-greet h4 { margin: 0 0 6px; font: 800 15px/1.3 var(--disp); }
+.sda-greet p { margin: 0; font-size: 15px; line-height: 1.5; }
+.sda-video { position: relative; padding-top: 56.25%; margin-top: 12px; border-radius: 14px; overflow: hidden; background: #000; }
+.sda-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.sda-chat { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; padding: 16px; border-radius: 18px;
+  background: var(--red); color: #fff !important; text-decoration: none; font: 800 13px/1 var(--disp); text-transform: uppercase; letter-spacing: .04em;
+  box-shadow: 0 4px 0 var(--wine); }
+</style>
+
+<script>
+(function () {
+  /* =================== НАСТРОЙКИ =================== */
+  var YEAR = 2026;
+  var CHAT_URL = '';                    // ссылка на чат адвента, например 'https://t.me/...'
+  var STORAGE_KEY = 'sd-advent-2026';   // где хранятся отметки «Выполнено» (в браузере участника)
+
+  // Подписи трёх тренировок дня (одинаковые для всех дней)
+  var WT = ['Шагательная', 'Хит НГ', 'Новый хит'];
+
+  /* =================== ДНИ ===================
+     workouts: три тренировки по порядку WT. Пустой url → «скоро». */
+  var DAYS = [
+    { d: 21, ico: '❄️', title: 'Самый короткий день — первый шаг',
+      intro: 'Сегодня зимнее солнцестояние: с завтрашнего дня света становится больше. Отличный знак, чтобы начать!',
+      workouts: [ { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' } ],
+      tasks: [
+        { ico: '📸', title: 'Фото «Я в деле»',
+          text: 'Сфотографируйте свои кроссовки (или тёплые носочки 🙂) у ёлки или у окна и отправьте в чат адвента с хэштегом #ШагайДомаАдвент.' },
+        { ico: '✍️', title: 'Три желания для тела',
+          text: 'Запишите на листочке три ощущения, которые хотите в новом году: лёгкость, бодрость по утрам, любимые джинсы… Сохраните листок — он пригодится 30 декабря.' }
+      ] },
+
+    { d: 22, ico: '🍊', title: 'Мандариновое настроение',
+      intro: 'Сегодня заряжаемся светом и водой — двумя вещами, которых зимой всегда не хватает.',
+      workouts: [ { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' } ],
+      tasks: [
+        { ico: '💧', title: 'Стакан до еды',
+          text: 'Выпивайте стакан воды перед каждым приёмом пищи. Простая привычка, которая особенно выручает в праздники.' },
+        { ico: '☀️', title: 'Прогулка за светом',
+          text: 'Выйдите на улицу хотя бы на 15 минут, пока светло. В декабре солнца мало — ловим каждую минуту!' }
+      ] },
+
+    { d: 23, ico: '🥗', title: 'Праздничный стол без тяжести',
+      intro: 'Праздник — это не только оливье. Но и оливье тоже можно сделать полегче 😉',
+      workouts: [ { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' } ],
+      tasks: [
+        { ico: '📋', title: 'Шпаргалка лёгких замен',
+          text: 'Сохраните себе:<ul><li>майонез → греческий йогурт с горчицей</li><li>колбаса в оливье → отварная курица или индейка</li><li>жареный картофель → запечённые овощи</li><li>сладкая газировка → вода с лимоном и мятой</li><li>торт → запечённые яблоки с корицей</li></ul>' },
+        { ico: '👩‍🍳', title: 'Моё лёгкое блюдо',
+          text: 'Выберите одно блюдо, которое приготовите на Новый год по-новому, и поделитесь рецептом в чате — соберём общую копилку!' }
+      ] },
+
+    { d: 24, ico: '👑', title: 'Осанка королевы бала',
+      intro: 'Красивая осанка — лучшее украшение к любому новогоднему наряду.',
+      workouts: [ { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' } ],
+      tasks: [
+        { ico: '🧍‍♀️', title: 'Тест у стены',
+          text: 'Три раза за день встаньте к стене так, чтобы её касались пятки, ягодицы, лопатки и затылок. Постойте 30 секунд и запомните это ощущение.' },
+        { ico: '💃', title: 'Танец под ёлкой',
+          text: 'Включите любимую новогоднюю песню и протанцуйте её от начала до конца. Можно позвать домашних!' }
+      ] },
+
+    { d: 25, ico: '🌙', title: 'Сладкий зимний сон',
+      intro: 'Хороший сон помогает телу восстанавливаться после тренировок и легче держать режим.',
+      workouts: [ { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' } ],
+      tasks: [
+        { ico: '📵', title: 'Отбой до 23:00',
+          text: 'Сегодня ложимся до 23:00, а телефон откладываем за 30 минут до сна.' },
+        { ico: '🧘‍♀️', title: 'Вечерний ритуал на 5 минут',
+          text: 'Прямо в кровати:<ul><li>потянитесь всем телом, как кошка</li><li>подтяните колени к груди и покачайтесь</li><li>мягкая скрутка вправо и влево</li><li>5 медленных вдохов на 4 счёта и выдохов на 6</li></ul>' }
+      ] },
+
+    { d: 26, ico: '🎁', title: 'Подарок себе',
+      intro: 'Мы столько думаем о подарках для других. Сегодня — день, когда радуем себя.',
+      workouts: [ { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' } ],
+      tasks: [
+        { ico: '📝', title: '10 маленьких радостей',
+          text: 'Напишите 10 вещей, которые вас радуют и не связаны с едой: ванна с пеной, любимый фильм, звонок подруге, новая книга…' },
+        { ico: '💝', title: 'Исполняем!',
+          text: 'Подарите себе сегодня хотя бы один пункт из списка. Вы это заслужили!' }
+      ] },
+
+    { d: 27, ico: '💌', title: 'Добрые шаги',
+      intro: 'Шаги бывают не только ногами. Сегодня делаем шаг навстречу близким.',
+      workouts: [ { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' } ],
+      tasks: [
+        { ico: '📞', title: 'Позвать на прогулку',
+          text: 'Позвоните или напишите тому, с кем давно не виделись, и пригласите на прогулку в праздники.' },
+        { ico: '👣', title: '+1000 шагов',
+          text: 'Сделайте сегодня на 1000 шагов больше, чем вчера. Посмотрите в шагомер вечером — получилось?' }
+      ] },
+
+    { d: 28, ico: '🎄', title: 'Ёлочный челлендж',
+      intro: 'Ёлка — лучший тренер в эти дни: стоит рядом и вдохновляет 🙂',
+      workouts: [ { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' } ],
+      tasks: [
+        { ico: '🎥', title: 'Тренировка у ёлки',
+          text: 'Сделайте одну из тренировок дня рядом с ёлкой и пришлите фото или короткое видео в чат.' },
+        { ico: '🎀', title: 'Украшаем с приседанием',
+          text: 'Наряжаете дом или ёлку? Каждую игрушку вешаем после одного приседания. Посчитайте, сколько получилось!' }
+      ] },
+
+    { d: 29, ico: '📆', title: 'Праздники без стресса',
+      intro: 'До Нового года два дня. Выдыхаем и планируем каникулы так, чтобы не растерять форму.',
+      workouts: [ { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' } ],
+      tasks: [
+        { ico: '🗺️', title: 'План на каникулы',
+          text: 'Пять простых правил:<ul><li>утром 15 минут шагательной тренировки</li><li>после застолья — прогулка</li><li>вода между тостами</li><li>половина тарелки — овощи</li><li>клуб работает и в праздники — мы рядом!</li></ul>' },
+        { ico: '✂️', title: 'Вычеркни лишнее',
+          text: 'Составьте список дел на 30–31 декабря и вычеркните одно лишнее. Праздник важнее идеальной уборки.' }
+      ] },
+
+    { d: 30, ico: '⭐', title: 'Итоги года',
+      intro: 'Самое время оглянуться назад и порадоваться тому, какой путь вы прошли.',
+      workouts: [ { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' } ],
+      tasks: [
+        { ico: '🏆', title: '5 побед года',
+          text: 'Запишите пять своих побед за 2026 год — даже совсем маленьких. Каждая тренировка тоже считается!' },
+        { ico: '📜', title: 'Листок из первого дня',
+          text: 'Достаньте листок с тремя желаниями из 21 декабря. Что из этого уже начало сбываться?' }
+      ] },
+
+    { d: 31, ico: '⚡', title: 'С Новым годом!',
+      intro: 'Вы дошагали до самой макушки ёлки! Сегодня лёгкое движение, хорошее настроение и поздравление от нашей команды.',
+      greeting: {
+        title: 'Поздравление от команды «Шагай Дома»',
+        text: 'Текст поздравления — заменить на свой.',
+        video: ''   // ссылка для iframe: 'https://vk.com/video_ext.php?...' или 'https://www.youtube.com/embed/...'
+      },
+      workouts: [ { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' }, { title: 'Название тренировки', url: '' } ],
+      tasks: [
+        { ico: '🕛', title: '12 шагов под куранты',
+          text: 'Под бой курантов сделайте 12 шагов на месте — с желанием на каждый удар. Новый год начинаем в движении!' },
+        { ico: '🙏', title: 'Спасибо себе',
+          text: 'Напишите в чат, за что вы благодарны себе в этом году.' }
+      ] }
+  ];
+  /* ============ дальше ничего менять не нужно ============ */
+
+  // Ряды ёлки сверху вниз (31 — молния на макушке)
+  var ROWS = [[31], [30], [28, 29], [25, 26, 27], [21, 22, 23, 24]];
+  var PATTERNS = { 21: 'p-stripe', 22: 'p-cream', 23: 'p-dots', 24: 'p-half', 25: 'p-bolt', 26: 'p-zig', 27: 'p-band', 28: 'p-snow', 29: 'p-stripe', 30: 'p-bolt' };
+  var BOLT = 'M13.5 1.5 4 13.8h6.3L9 22.5l10-12.6h-6.4z';
+  var ICON_OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  var ICON_GO = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+
+  var rowsEl = document.getElementById('sda-rows');
+  var modal = document.getElementById('sda-modal');
+  var body = document.getElementById('sda-modal-body');
+  var openAll = /[?&]advent=all/.test(location.search);
+  var byDay = {}; DAYS.forEach(function (x, i) { x.idx = i; byDay[x.d] = x; });
+
+  function load() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) { return {}; } }
+  function save(s) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {} }
+  var state = load();
+
+  // Время по Москве (UTC+3) — у всех участников одинаково
+  function openAt(day) { return Date.UTC(YEAR, 11, day) - 3 * 3600 * 1000; }
+  function isOpen(day) { return openAll || Date.now() >= openAt(day); }
+  function isToday(day) { var n = Date.now(); return n >= openAt(day) && n < openAt(day + 1); }
+  function key(d, i) { return d + '-t' + i; }
+  function doneCount(d) { var n = 0; byDay[d].tasks.forEach(function (_, i) { if (state[key(d, i)]) n++; }); return n; }
+
+  // ---- снег в шапке ----
+  (function () {
+    var box = document.querySelector('#sda .sda-snow');
+    for (var i = 0; i < 28; i++) {
+      var s = document.createElement('span'), z = 2 + Math.random() * 4;
+      s.className = 'sda-flake';
+      s.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + z + 'px;height:' + z + 'px;opacity:' + (.3 + Math.random() * .6).toFixed(2) +
+        ';animation-duration:' + (6 + Math.random() * 8) + 's;animation-delay:' + (-Math.random() * 14) + 's';
+      box.appendChild(s);
+    }
+  })();
+
+  // ---- ёлка ----
+  function render() {
+    rowsEl.innerHTML = '';
+    ROWS.forEach(function (row) {
+      var r = document.createElement('div'); r.className = 'sda-row';
+      row.forEach(function (d) { r.appendChild(d === 31 ? star(byDay[d]) : ball(byDay[d])); });
+      rowsEl.appendChild(r);
+    });
+    progress();
+  }
+
+  function ball(x) {
+    var open = isOpen(x.d), b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sda-ball ' + PATTERNS[x.d] + (open ? ' is-open' : ' is-locked') + (open && isToday(x.d) && !openAll ? ' is-today' : '');
+    b.setAttribute('aria-label', x.d + ' декабря' + (open ? '' : ', ещё закрыто'));
+    b.innerHTML = '<span class="sda-face"><span class="sda-num">' + x.d + '</span><span class="sda-day">дек</span></span>' +
+      (open && doneCount(x.d) ? '<span class="sda-check-badge">' + ICON_OK + '</span>' : '') +
+      (open && isToday(x.d) && !openAll ? '<span class="sda-tag">сегодня</span>' : '');
+    b.addEventListener('click', function () { tap(b, x); });
+    return b;
+  }
+
+  function star(x) {
+    var open = isOpen(x.d), b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sda-star' + (open ? '' : ' is-locked');
+    b.setAttribute('aria-label', '31 декабря' + (open ? '' : ', ещё закрыто'));
+    b.innerHTML = '<span class="rays"></span><svg viewBox="0 0 24 24"><path class="bolt" d="' + BOLT + '"/></svg><span class="s-num">31</span>' +
+      (open && doneCount(31) ? '<span class="sda-check-badge" style="top:4px;right:4px">' + ICON_OK + '</span>' : '');
+    b.addEventListener('click', function () { tap(b, x); });
+    return b;
+  }
+
+  function tap(el, x) {
+    if (!isOpen(x.d)) {
+      el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope');
+      flashTag(el, 'откроется ' + x.d + '.12');
+      return;
+    }
+    burst(el);
+    setTimeout(function () { openDay(x); }, 320);
+  }
+
+  function flashTag(el, txt) {
+    var old = el.querySelector('.sda-tag'); if (old) old.remove();
+    var t = document.createElement('span'); t.className = 'sda-tag'; t.textContent = txt; el.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.remove(); }, 1800);
+  }
+
+  function burst(el) {
+    var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, items = ['⚡', '✦', '⚡', '•', '✦', '⚡', '•', '✦', '⚡', '•'];
+    items.forEach(function (c, i) {
+      var s = document.createElement('span'), a = (i / items.length) * Math.PI * 2, dist = 50 + Math.random() * 40;
+      s.className = 'sda-spark'; s.textContent = c;
+      s.style.left = cx + 'px'; s.style.top = cy + 'px'; s.style.color = i % 2 ? '#ff6b5b' : '#ffd43b';
+      document.body.appendChild(s);
+      requestAnimationFrame(function () {
+        s.style.transform = 'translate(' + Math.cos(a) * dist + 'px,' + Math.sin(a) * dist + 'px) scale(1.3)'; s.style.opacity = '0';
+      });
+      setTimeout(function () { s.remove(); }, 700);
+    });
+  }
+
+  function progress() {
+    var total = DAYS.length * 2, done = 0, opened = 0;
+    DAYS.forEach(function (x) { done += doneCount(x.d); if (isOpen(x.d)) opened++; });
+    document.getElementById('sda-bar').style.width = Math.round(done / total * 100) + '%';
+    document.getElementById('sda-steps-text').textContent =
+      'Шаров зажглось: ' + opened + ' из ' + DAYS.length + ' · заданий выполнено: ' + done + ' из ' + total;
+  }
+
+  // ---- таймер ----
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var lastOpened = -1;
+  function tick() {
+    var el = document.getElementById('sda-timer'), now = Date.now(), next = null, label = '', opened = 0;
+    DAYS.forEach(function (x) { if (isOpen(x.d)) opened++; });
+    if (opened !== lastOpened) { if (lastOpened !== -1) render(); lastOpened = opened; }
+    if (openAll) { el.textContent = 'Режим проверки: открыты все дни'; return; }
+    for (var i = 0; i < DAYS.length; i++) if (now < openAt(DAYS[i].d)) { next = openAt(DAYS[i].d); label = i === 0 ? 'До старта адвента' : 'До следующего шара'; break; }
+    if (!next) { el.textContent = 'С Новым годом! ⚡'; return; }
+    var s = Math.max(0, Math.floor((next - now) / 1000));
+    var dd = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
+    el.innerHTML = label + '<br><span class="sda-tbox">' +
+      (dd ? '<b>' + dd + '<small>дн</small></b>' : '') +
+      '<b>' + pad(hh) + '<small>час</small></b><b>' + pad(mm) + '<small>мин</small></b><b>' + pad(ss) + '<small>сек</small></b></span>';
+  }
+
+  // ---- окно дня ----
+  function openDay(x) {
+    var h = '<div class="sda-m-head"><span class="big">' + x.d + '</span>' +
+      '<svg class="bolt-bg" viewBox="0 0 24 24"><path d="' + BOLT + '"/></svg>' +
+      '<div class="sda-m-kicker">' + x.d + ' декабря · шаг ' + (x.idx + 1) + ' из ' + DAYS.length + '</div>' +
+      '<h3 class="sda-m-title">' + x.ico + ' ' + x.title + '</h3><p class="sda-m-intro">' + x.intro + '</p></div><div class="sda-m-body">';
+
+    if (x.greeting) {
+      h += '<div class="sda-greet"><h4>🎉 ' + x.greeting.title + '</h4><p>' + x.greeting.text + '</p>' +
+        (x.greeting.video ? '<div class="sda-video"><iframe src="' + x.greeting.video + '" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>' : '') + '</div>';
+    }
+
+    h += '<div class="sda-m-h">Тренировки дня</div>';
+    x.workouts.forEach(function (w, i) {
+      var has = !!w.url;
+      h += (has ? '<a class="sda-w" href="' + w.url + '" target="_blank" rel="noopener">' : '<div class="sda-w is-soon">') +
+        '<span class="sda-w-n c' + i + '">' + (i + 1) + '</span>' +
+        '<span class="sda-w-txt"><span class="sda-w-type">' + (WT[i] || '') + '</span><br><span class="sda-w-name">' + w.title + '</span></span>' +
+        '<span class="sda-w-go">' + (has ? ICON_GO : 'скоро') + '</span>' + (has ? '</a>' : '</div>');
+    });
+
+    h += '<div class="sda-m-h">Задания дня</div><p class="sda-m-note">Выберите одно или оба — как вам удобно.</p>';
+    x.tasks.forEach(function (t, i) {
+      var k = key(x.d, i), done = !!state[k];
+      h += '<div class="sda-t' + (done ? ' done' : '') + '" data-k="' + k + '"><div class="sda-t-top"><span class="sda-t-ico">' + t.ico + '</span><div>' +
+        '<p class="sda-t-title">' + t.title + '</p><div class="sda-t-text">' + t.text + '</div></div></div>' +
+        '<button type="button" class="sda-check">' + (done ? ICON_OK + 'Выполнено' : 'Отметить выполненным') + '</button></div>';
+    });
+
+    if (CHAT_URL) h += '<a class="sda-chat" href="' + CHAT_URL + '" target="_blank" rel="noopener">⚡ Поделиться в чате адвента</a>';
+    h += '</div>';
+
+    body.innerHTML = h;
+    body.querySelectorAll('.sda-t').forEach(function (card) {
+      card.querySelector('.sda-check').addEventListener('click', function () {
+        var k = card.getAttribute('data-k');
+        state[k] = !state[k]; save(state);
+        card.classList.toggle('done', state[k]);
+        this.innerHTML = state[k] ? ICON_OK + 'Выполнено' : 'Отметить выполненным';
+        if (state[k]) burst(this);
+        render();
+      });
+    });
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.documentElement.style.overflow = 'hidden';
+    modal.querySelector('.sda-modal-box').scrollTop = 0;
+  }
+
+  function closeDay() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.documentElement.style.overflow = '';
+  }
+  document.getElementById('sda-close').addEventListener('click', closeDay);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeDay(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDay(); });
+  if (modal.parentNode !== document.body) document.body.appendChild(modal); // поверх всей страницы GetCourse
+
+  render();
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
