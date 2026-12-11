@@ -26,7 +26,7 @@
   </header>
 
   <section class="sda-stage">
-    <p class="sda-hint">Каждый день на ёлке загорается новый шар — поднимайтесь шаг за шагом к молнии на макушке ⚡</p>
+    <span class="sda-help"><button type="button" class="sda-q" id="sda-q" aria-label="Подсказка" aria-expanded="false">?</button><span class="sda-tip" id="sda-tip" role="tooltip">Каждый день на ёлке загорается новый шар — поднимайтесь шаг за шагом к молнии на макушке ⚡<br><br>Шар загорается в 00:00 по Москве. Пропустили день — не страшно, открытые шары никуда не денутся.</span></span>
 
     <div class="sda-tree-wrap">
       <div class="sda-tree" aria-hidden="true"></div>
@@ -38,7 +38,6 @@
       <div class="sda-steps-track"><span id="sda-bar"></span></div>
       <div class="sda-steps-text" id="sda-steps-text"></div>
     </div>
-    <p class="sda-foot">Шар загорается в 00:00 по Москве. Пропустили день — не страшно, открытые шары никуда не денутся.</p>
   </section>
 </div>
 
@@ -83,8 +82,8 @@
 .sda-timer b small { margin-top: 4px; font: 600 8px/1 var(--disp); color: var(--coral); letter-spacing: .06em; }
 
 /* ---------- ёлка ---------- */
-.sda-stage { padding: 14px 14px 26px; }
-.sda-hint { margin: 0 auto 6px; max-width: 420px; text-align: center; font-size: 14px; line-height: 1.45; color: #7a4a4d; }
+.sda-stage { position: relative; padding: 30px 14px 26px; }
+.sda-hint { margin: 0 auto 6px; max-width: 420px; padding: 0 22px; text-align: center; font-size: 14px; line-height: 1.45; color: #7a4a4d; }
 .sda-tree-wrap { --b: min(76px, 19vw); position: relative; max-width: 440px; margin: 0 auto; padding: 8px 0 50px; }
 .sda-tree { position: absolute; left: -5%; right: -5%; top: 11%; bottom: 46px;
   background: linear-gradient(180deg, var(--coral) 0%, var(--red) 50%, var(--red-d) 100%);
@@ -185,7 +184,16 @@
 .sda-steps-track span { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .6s;
   background: repeating-linear-gradient(-45deg, var(--red) 0 8px, var(--coral) 8px 16px); }
 .sda-steps-text { margin-top: 8px; font: 600 11px/1.4 var(--disp); color: var(--red-d); text-transform: uppercase; letter-spacing: .03em; }
-.sda-foot { margin: 14px auto 0; max-width: 420px; text-align: center; font-size: 13px; color: #9a6a6d; }
+.sda-help { position: absolute; z-index: 6; top: 14px; right: 14px; }
+.sda-q { width: 24px; height: 24px; padding: 0; border: 1.5px solid #e2b9b3; border-radius: 50%; cursor: pointer; background: transparent; color: #c08a8d;
+  font: 600 11px/1 var(--disp); transition: color .2s, border-color .2s; }
+.sda-q:hover, .sda-help.open .sda-q { color: var(--red); border-color: var(--red); }
+.sda-tip { position: absolute; z-index: 5; top: calc(100% + 10px); right: -4px; width: 250px; padding: 12px 14px; border-radius: 14px;
+  background: var(--wine); color: #fff; font-size: 13px; line-height: 1.45; text-align: left; box-shadow: 0 8px 20px rgba(110,13,20,.3);
+  opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .2s, transform .2s, visibility .2s; }
+.sda-tip::after { content: ''; position: absolute; bottom: 100%; right: 9px; border: 7px solid transparent; border-bottom-color: var(--wine); }
+.sda-help.open .sda-tip { opacity: 1; visibility: visible; transform: none; }
+@media (hover: hover) { .sda-help:hover .sda-tip { opacity: 1; visibility: visible; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .sda-flake, .sda-row::before, .sda-star .rays { animation: none !important; display: none; }
@@ -563,6 +571,13 @@ a.sda-w:hover { transform: translateY(-2px); }
   modal.addEventListener('click', function (e) { if (e.target === modal) closeDay(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDay(); });
   if (modal.parentNode !== document.body) document.body.appendChild(modal); // поверх всей страницы GetCourse
+
+  // подсказка «?»
+  var help = document.getElementById('sda-q').parentNode;
+  document.getElementById('sda-q').addEventListener('click', function (e) {
+    e.stopPropagation(); var o = help.classList.toggle('open'); this.setAttribute('aria-expanded', o);
+  });
+  document.addEventListener('click', function () { help.classList.remove('open'); });
 
   render();
   tick();
