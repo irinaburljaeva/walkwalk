@@ -1,20 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шагаем к звезде — адвент-календарь Шагай Дома⚡</title>
 <!-- ============================================================
-     НОВОГОДНИЙ АДВЕНТ-КАЛЕНДАРЬ «ШАГАЙ ДОМА⚡» 2026
-     «Шагаем к звезде»: ёлка из 11 шаров, поднимаемся снизу вверх,
-     31 декабря открывается молния на макушке.
-
-     Вставка в GetCourse: блок «HTML-код» → вставить весь этот код.
+     НОВОГОДНИЙ АДВЕНТ-КАЛЕНДАРЬ «ШАГАЙ ДОМА⚡» 2026 — отдельная страница
+     Встраивается в GetCourse через iframe (код вставки — в файле getcourse-iframe.html).
 
      ЧТО РЕДАКТИРОВАТЬ — только блоки НАСТРОЙКИ и ДНИ (в <script>):
        • url / title тренировок (пустой url = «скоро»)
-       • тексты заданий
-       • CHAT_URL — ссылка на чат адвента
-       • greeting у 31 декабря — поздравление команды
-     Проверить все дни заранее: добавить к адресу урока ?advent=all
+       • тексты заданий, CHAT_URL, greeting у 31 декабря
+     Проверить все дни: открыть страницу с ?advent=all в конце адреса
    ============================================================ -->
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&display=swap" rel="stylesheet">
+
+</head>
+<body>
 
 <div id="sda">
   <header class="sda-head">
@@ -52,7 +55,7 @@
 #sda, #sda *, .sda-modal, .sda-modal * { box-sizing: border-box; }
 #sda, .sda-modal {
   --red: #e3242b; --red-d: #b3141b; --wine: #6e0d14; --coral: #ff6b5b; --coral-l: #ff9a8b;
-  --peach: #ffe3db; --cream: #fff6f1; --yellow: #ffd43b; --ink: #2a1215;
+  --peach: #ffe3db; --fir-l: #3a9e9a; --fir: #1d7a7a; --fir-d: #0f5257; --bark: #6b4330; --cream: #fff6f1; --yellow: #ffd43b; --ink: #2a1215;
   --disp: 'Unbounded', 'Arial Black', system-ui, sans-serif;
   --text: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }
@@ -86,7 +89,7 @@
 .sda-hint { margin: 0 auto 6px; max-width: 420px; padding: 0 22px; text-align: center; font-size: 14px; line-height: 1.45; color: #7a4a4d; }
 .sda-tree-wrap { --b: min(76px, 19vw); position: relative; max-width: 440px; margin: 0 auto; padding: 8px 0 50px; }
 .sda-tree { position: absolute; left: -5%; right: -5%; top: 11%; bottom: 46px;
-  background: linear-gradient(180deg, var(--coral) 0%, var(--red) 50%, var(--red-d) 100%);
+  background: linear-gradient(180deg, var(--fir-l) 0%, var(--fir) 55%, var(--fir-d) 100%);
   clip-path: polygon(50% 0, 73% 27%, 64% 27%, 85% 49%, 75% 49%, 95% 72%, 84% 72%, 100% 100%, 0 100%, 16% 72%, 5% 72%, 25% 49%, 15% 49%, 36% 27%, 27% 27%); }
 .sda-row { position: relative; }
 .sda-row + .sda-row::before { /* гирлянда */ content: ''; position: absolute; z-index: 0; left: 6%; right: 6%; top: -18%; height: 46%;
@@ -95,8 +98,8 @@
 @keyframes sdaTwinkle { 50% { border-color: #fff; } }
 .sda-row > * { position: relative; z-index: 1; }
 .sda-trunk { position: absolute; left: 50%; bottom: 14px; width: 44px; height: 34px; transform: translateX(-50%);
-  border-radius: 6px 6px 10px 10px; background: var(--wine); }
-.sda-trunk::after { content: ''; position: absolute; left: -26px; right: -26px; bottom: -8px; height: 14px; border-radius: 50%; background: rgba(110,13,20,.12); }
+  border-radius: 6px 6px 10px 10px; background: var(--bark); }
+.sda-trunk::after { content: ''; position: absolute; left: -26px; right: -26px; bottom: -8px; height: 14px; border-radius: 50%; background: rgba(15,82,87,.12); }
 .sda-rows { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .sda-row { display: flex; justify-content: center; gap: calc(var(--b) * .12); }
 
@@ -256,6 +259,16 @@ a.sda-w:hover { transform: translateY(-2px); }
 .sda-chat { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; padding: 16px; border-radius: 18px;
   background: var(--red); color: #fff !important; text-decoration: none; font: 800 13px/1 var(--disp); text-transform: uppercase; letter-spacing: .04em;
   box-shadow: 0 4px 0 var(--wine); }
+
+.sda-back { display: block; width: 100%; margin-top: 14px; padding: 14px; border: 2px solid var(--peach); border-radius: 18px; background: #fff; cursor: pointer;
+  color: var(--red-d); font: 600 12px/1 var(--disp); text-transform: uppercase; letter-spacing: .04em; }
+/* ---------- режим iframe ---------- */
+html.sda-embed, html.sda-embed body { margin: 0; background: transparent; }
+html.sda-embed body { padding: 4px 6px 16px; }
+html.sda-embed .sda-modal { position: static; display: none; padding: 0; background: none; backdrop-filter: none; }
+html.sda-embed .sda-modal.open { display: block; }
+html.sda-embed .sda-modal-box { max-width: 720px; max-height: none; margin: 0 auto; overflow: visible; border-radius: 28px; box-shadow: 0 20px 50px rgba(179,20,27,.22); }
+html.sda-embed.sda-day-open #sda { display: none; }
 </style>
 
 <script>
@@ -399,6 +412,15 @@ a.sda-w:hover { transform: translateY(-2px); }
   var modal = document.getElementById('sda-modal');
   var body = document.getElementById('sda-modal-body');
   var openAll = /[?&]advent=all/.test(location.search);
+  var EMBED = window.self !== window.top;   // открыто внутри iframe
+  if (EMBED) document.documentElement.classList.add('sda-embed');
+  function tell(msg) { if (!EMBED) return; msg.sda = 1; try { parent.postMessage(msg, '*'); } catch (e) {} }
+  function sendHeight() { tell({ h: Math.ceil(document.body.getBoundingClientRect().height) + 2 }); }
+  if (EMBED) {
+    if (window.ResizeObserver) new ResizeObserver(sendHeight).observe(document.body);
+    window.addEventListener('load', sendHeight);
+    setInterval(sendHeight, 1500);
+  }
   var byDay = {}; DAYS.forEach(function (x, i) { x.idx = i; byDay[x.d] = x; });
 
   function load() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) { return {}; } }
@@ -543,9 +565,10 @@ a.sda-w:hover { transform: translateY(-2px); }
     });
 
     if (CHAT_URL) h += '<a class="sda-chat" href="' + CHAT_URL + '" target="_blank" rel="noopener">⚡ Поделиться в чате адвента</a>';
-    h += '</div>';
+    h += '<button type="button" class="sda-back" id="sda-back">← Вернуться к ёлке</button></div>';
 
     body.innerHTML = h;
+    document.getElementById('sda-back').addEventListener('click', closeDay);
     body.querySelectorAll('.sda-t').forEach(function (card) {
       card.querySelector('.sda-check').addEventListener('click', function () {
         var k = card.getAttribute('data-k');
@@ -558,14 +581,16 @@ a.sda-w:hover { transform: translateY(-2px); }
     });
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
-    document.documentElement.style.overflow = 'hidden';
-    modal.querySelector('.sda-modal-box').scrollTop = 0;
+    if (EMBED) { document.documentElement.classList.add('sda-day-open'); sendHeight(); tell({ scroll: 1 }); }
+    else { document.documentElement.style.overflow = 'hidden'; modal.querySelector('.sda-modal-box').scrollTop = 0; }
   }
 
   function closeDay() {
+    if (!modal.classList.contains('open')) return;
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
     document.documentElement.style.overflow = '';
+    if (EMBED) { document.documentElement.classList.remove('sda-day-open'); sendHeight(); tell({ scroll: 1 }); }
   }
   document.getElementById('sda-close').addEventListener('click', closeDay);
   modal.addEventListener('click', function (e) { if (e.target === modal) closeDay(); });
@@ -584,3 +609,7 @@ a.sda-w:hover { transform: translateY(-2px); }
   setInterval(tick, 1000);
 })();
 </script>
+
+</body>
+</html>
+
